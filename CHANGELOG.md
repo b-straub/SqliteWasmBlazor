@@ -2,6 +2,18 @@
 
 All notable changes to SqliteWasmBlazor are documented in this file.
 
+## Version 0.9.5-pre
+
+### Bug Fixes
+
+- **`SqliteWasmDataReader.GetDecimal` on .NET 11 (#23).** .NET 11 changed
+  `Convert.ToDecimal(double)` to preserve exact binary floating-point precision
+  with no compatibility switch, causing a SQLite `REAL` like `13.33` to read
+  back as `13.330000000000000071054273576`. `GetDecimal` now formats finite
+  `double` and `float` values with `"G15"` / `"G7"` and invariant-culture
+  parsing before falling back to `Convert.ToDecimal`, restoring .NET 10 and
+  `Microsoft.Data.Sqlite` behavior on both .NET 10 and .NET 11 runtimes.
+
 ## Version 0.9.4-pre
 
 ### Cancelling a Query Now Stops the Query

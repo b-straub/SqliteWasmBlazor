@@ -62,6 +62,8 @@
          live in SqliteWasmBlazor.Crypto; this entry stays for the plain-DB
          coverage that doesn't go through the IEncryptedSqliteWasmDatabaseService loops. -->
     <InternalsVisibleTo Include="SqliteWasmBlazor.TestApp" />
+    <!-- Unit tests in SqliteWasmBlazor.Tests construct SqliteWasmDataReader directly without a browser. -->
+    <InternalsVisibleTo Include="SqliteWasmBlazor.Tests" />
   </ItemGroup>
 
   <ItemGroup>

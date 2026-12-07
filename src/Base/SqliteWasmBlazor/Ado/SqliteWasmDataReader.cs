@@ -3,6 +3,7 @@
 
 using System.Collections;
 using System.Data.Common;
+using System.Globalization;
 
 namespace SqliteWasmBlazor;
 
@@ -226,11 +227,32 @@ public sealed class SqliteWasmDataReader : DbDataReader
     public override decimal GetDecimal(int ordinal)
     {
         var value = GetValue(ordinal);
+        if (value is decimal dec)
+        {
+            return dec;
+        }
         if (value is string str)
         {
-            return decimal.Parse(str, System.Globalization.CultureInfo.InvariantCulture);
+            return decimal.Parse(str, CultureInfo.InvariantCulture);
         }
-        return Convert.ToDecimal(value);
+        // .NET 11 made binary floating-point to decimal conversions exact (no compat switch),
+        // turning a REAL 13.33 into 13.330000000000000071054273576. Round finite floats/doubles
+        // to their 7/15 significant digits to preserve .NET 10 and Microsoft.Data.Sqlite behavior.
+        if (value is double d && double.IsFinite(d))
+        {
+            return decimal.Parse(
+                d.ToString("G15", CultureInfo.InvariantCulture),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture);
+        }
+        if (value is float f && float.IsFinite(f))
+        {
+            return decimal.Parse(
+                f.ToString("G7", CultureInfo.InvariantCulture),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture);
+        }
+        return Convert.ToDecimal(value, CultureInfo.InvariantCulture);
     }
 
     /// <inheritdoc />
